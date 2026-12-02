@@ -15,6 +15,10 @@ updates:
     # cause: a react/react-dom skew breaks every component suite, and a
     # playwright skew reports "No tests found". Exact names, not prefixes, so
     # "react" cannot sweep in react-is.
+    # Minor and patch only: a group PR cannot be partially merged, so one
+    # breaking major would hold the family's other bumps hostage. A major
+    # arrives ungrouped and must be raised across the family by hand;
+    # tests/toolchain.test.ts fails by name if half a family moves.
     groups:
       react:
         patterns:
@@ -22,7 +26,20 @@ updates:
           - "react-dom"
           - "@types/react"
           - "@types/react-dom"
+        update-types: ["minor", "patch"]
       playwright:
         patterns:
           - "playwright"
           - "@playwright/test"
+        update-types: ["minor", "patch"]
+    # Both ignores below are asserted in tests/toolchain.test.ts.
+    ignore:
+      # `next build` resolves typescript/lib/typescript.js, which TypeScript 7
+      # (the Go rewrite) does not ship; it fails as "do not have the required
+      # package(s) installed". 6.x still ships the JS API and is allowed.
+      - dependency-name: "typescript"
+        versions: [">=7"]
+      # @types/node must follow the Node major ci.yml installs (24), not npm
+      # latest: types ahead of the runtime describe APIs that are not there.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
